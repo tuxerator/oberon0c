@@ -2,7 +2,7 @@
 #define OBERON0C_EXPRESSIONNODE_H
 
 #include "Node.h"
-// #include "SimpleExprNode.h"
+#include "SimpleExprNode.h"
 #include "scanner/Token.h"
 #include <memory>
 #include <set>
@@ -18,8 +18,6 @@ const set<TokenType> RELATION_TOKEN_TYPES = {
 };
 
 RelationType relation_from_token_type(TokenType tokenType);
-
-class SimpleExprNode;
 
 class ExpressionNode final : public Node {
 public:

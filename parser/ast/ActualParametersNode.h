@@ -2,7 +2,6 @@
 #define OBERON0C_ACTUALPARAMETERSNODE_H
 
 #include "Node.h"
-#include "scanner/Token.h"
 #include <memory>
 #include <vector>
 

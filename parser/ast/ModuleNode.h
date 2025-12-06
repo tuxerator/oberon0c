@@ -3,7 +3,7 @@
 
 #include "DeclarationSequenceNode.h"
 #include "Node.h"
-#include "StatementSequenceNode.h"
+// #include "StatementSequenceNode.h"
 #include <memory>
 
 using std::string;
@@ -19,7 +19,7 @@ public:
 
   string ident;
   unique_ptr<DeclarationSequenceNode> declaration_sequence;
-  unique_ptr<StatementSequenceNode> statement_sequence;
+  // unique_ptr<StatementSequenceNode> statement_sequence;
 };
 
 #endif // OBERON0C_MODULENODE_H

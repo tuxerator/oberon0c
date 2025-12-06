@@ -4,7 +4,6 @@
 #include "ExpressionNode.h"
 #include "Node.h"
 #include "SelectorNode.h"
-#include "scanner/Token.h"
 #include <memory>
 using std::unique_ptr;
 

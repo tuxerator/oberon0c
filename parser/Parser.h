@@ -11,6 +11,7 @@
 
 #include "ast/ModuleNode.h"
 
+#include "parser/ast/SimpleExprNode.h"
 #include "scanner/Scanner.h"
 #include "scanner/Token.h"
 #include <memory>

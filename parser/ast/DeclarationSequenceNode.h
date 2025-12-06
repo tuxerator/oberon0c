@@ -3,9 +3,9 @@
 
 #include "ConstDeclarationNode.h"
 #include "Node.h"
-#include "ProcedureDeclarationNode.h"
-#include "TypeDeclarationNode.h"
-#include "VarDeclarationNode.h"
+// #include "ProcedureDeclarationNode.h"
+// #include "TypeDeclarationNode.h"
+// #include "VarDeclarationNode.h"
 #include <memory>
 #include <vector>
 
@@ -22,9 +22,9 @@ public:
   void print(std::ostream &stream) const override {};
 
   vector<unique_ptr<ConstDeclarationNode>> constants;
-  vector<unique_ptr<TypeDeclarationNode>> types;
-  vector<unique_ptr<VarDeclarationNode>> variables;
-  vector<unique_ptr<ProcedureDeclarationNode>> procedures;
+  // vector<unique_ptr<TypeDeclarationNode>> types;
+  // vector<unique_ptr<VarDeclarationNode>> variables;
+  // vector<unique_ptr<ProcedureDeclarationNode>> procedures;
 };
 
 #endif // OBERON0C_DECLARATIONSEQUENCENODE_H

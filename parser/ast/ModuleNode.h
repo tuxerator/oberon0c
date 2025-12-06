@@ -3,11 +3,9 @@
 
 #include "DeclarationSequenceNode.h"
 #include "Node.h"
-// #include "StatementSequenceNode.h"
-#include <memory>
+#include "scanner/Token.h"
 
 using std::string;
-using std::unique_ptr;
 
 class ModuleNode final : public Node {
 public:
@@ -19,7 +17,6 @@ public:
 
   string ident;
   unique_ptr<DeclarationSequenceNode> declaration_sequence;
-  // unique_ptr<StatementSequenceNode> statement_sequence;
 };
 
 #endif // OBERON0C_MODULENODE_H

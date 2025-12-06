@@ -28,8 +28,8 @@ public:
   void print(std::ostream &stream) const override {};
 
   unique_ptr<SimpleExprNode> left_expr;
-  RelationType relation;
-  unique_ptr<SimpleExprNode> right_expr;
+  // RelationType relation;
+  // unique_ptr<SimpleExprNode> right_expr;
 };
 
 #endif // OBERON0C_EXPRESSIONNODE_H

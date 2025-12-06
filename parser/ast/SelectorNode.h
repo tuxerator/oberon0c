@@ -2,10 +2,13 @@
 #define OBERON0C_SELECTORNODE_H
 
 #include "Node.h"
+#include "SelectorContentNode.h"
 #include <memory>
+#include <vector>
 
 using std::string;
 using std::unique_ptr;
+using std::vector;
 
 class ExpressionNode;
 
@@ -17,8 +20,7 @@ public:
   void accept(NodeVisitor &visitor) override {};
   void print(std::ostream &stream) const override {};
 
-  string ident;
-  unique_ptr<ExpressionNode> expression;
+  vector<unique_ptr<SelectorContentNode>> contents;
 };
 
 #endif // !OBERON0C_SELECTORNODE_H

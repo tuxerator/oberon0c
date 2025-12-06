@@ -20,6 +20,7 @@ const set<TokenType> MUL_OPERATOR_TOKEN_TYPES = {
 enum class MulOperatorType { times, div, divide, mod, m_and };
 
 MulOperatorType mul_operator_from_token_type(TokenType tokenType);
+
 class TermNode final : public Node {
 public:
   TermNode(const FilePos &pos) : Node(NodeType::term, pos) {}
@@ -29,7 +30,7 @@ public:
   void print(std::ostream &stream) const override {};
 
   unique_ptr<FactorNode> factor;
-  vector<pair<MulOperatorType, unique_ptr<FactorNode>>> additional_terms;
+  // vector<pair<MulOperatorType, unique_ptr<FactorNode>>> additional_terms;
 };
 
 #endif // OBERON0C_TERMNODE_H

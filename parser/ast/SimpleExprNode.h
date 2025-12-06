@@ -4,6 +4,7 @@
 #include "Node.h"
 #include "TermNode.h"
 #include <memory>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -34,7 +35,7 @@ public:
 
   SignType sign;
   unique_ptr<TermNode> term;
-  vector<pair<AddOperatorType, unique_ptr<TermNode>>> additional_terms;
+  // vector<pair<AddOperatorType, unique_ptr<TermNode>>> additional_terms;
 };
 
 #endif // OBERON0C_SIMPLEEXPRNODE_H

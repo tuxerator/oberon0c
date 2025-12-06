@@ -25,6 +25,7 @@ enum class NodeType : char {
   record_type,
   repeat_statement,
   selector,
+  selector_content,
   simple_expr,
   statement,
   statement_sequence,

@@ -7,6 +7,8 @@
 
 using std::unique_ptr;
 
+class Expression;
+
 class FactorNode final : public Node {
 public:
   FactorNode(const FilePos &pos) : Node(NodeType::factor, pos) {}
@@ -18,8 +20,8 @@ public:
   string ident;
   unique_ptr<SelectorNode> selector;
   int number;
-  unique_ptr<ExpressionNode> expression;
-  unique_ptr<FactorNode> not_factor;
+  // unique_ptr<ExpressionNode> expression;
+  // unique_ptr<FactorNode> not_factor;
 };
 
 #endif // OBERON0C_FACTORNODE_H

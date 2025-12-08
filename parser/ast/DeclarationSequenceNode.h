@@ -3,9 +3,9 @@
 
 #include "ConstDeclarationNode.h"
 #include "Node.h"
-#include "ProcedureDeclarationNode.h"
-#include "TypeDeclarationNode.h"
-#include "VarDeclarationNode.h"
+// #include "ProcedureDeclarationNode.h"
+// #include "TypeDeclarationNode.h"
+// #include "VarDeclarationNode.h"
 #include <memory>
 #include <vector>
 

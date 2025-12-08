@@ -50,7 +50,7 @@ set(SCANNER_SOURCES
         scanner/UndefinedToken.cpp scanner/UndefinedToken.h)
 
 set(PARSER_SOURCES
-        parser/Parser.h
+        parser/Parser.cpp parser/Parser.h
         parser/ast/ConstDeclarationNode.h
         parser/ast/DeclarationSequenceNode.h
         parser/ast/ExpressionNode.h

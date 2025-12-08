@@ -20,7 +20,7 @@ public:
   string ident;
   unique_ptr<SelectorNode> selector;
   int number;
-  // unique_ptr<ExpressionNode> expression;
+  unique_ptr<ExpressionNode> expression;
   // unique_ptr<FactorNode> not_factor;
 };
 

@@ -7,7 +7,7 @@
 #ifndef OBERON0C_PARSER_H
 #define OBERON0C_PARSER_H
 
-#include "parser/ast/SimpleExprNode.h"
+#include "parser/ast/ModuleNode.h"
 #include "scanner/Scanner.h"
 #include "scanner/Token.h"
 #include <memory>

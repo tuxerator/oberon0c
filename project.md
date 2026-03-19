@@ -28,7 +28,7 @@ Example of an Enum-Type definition:
 
 ```pascal
 TYPE OPTION = ENUM
-  Some: INTEGER,
+  Some: INTEGER;
   None
 END;
 ```
@@ -171,7 +171,7 @@ VAR opt: OPTION;
   a: INTEGER;
   b: INTEGER;
 
-PROCEDURE positive(i: INTEGER, opt: OPTION);
+PROCEDURE positive(i: INTEGER; VAR opt: OPTION);
 BEGIN
   IF i >= 0 THEN
     opt := OPTION::Some i
@@ -205,3 +205,9 @@ BEGIN
   i := opt IF OPTION::Some ELSE 0 END;
 END
 ```
+
+## Notes
+
+- Pascal has Sum-Types -> Inspiration for syntax
+- Maybe use "." instead of "::" as scoping operator
+- Add a type test expression and combine it with the OptionalBinding

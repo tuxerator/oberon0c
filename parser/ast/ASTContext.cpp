@@ -76,3 +76,10 @@ ProcedureTypeNode *ASTContext::add_type(unique_ptr<ProcedureTypeNode> type) {
 
   return ptr;
 }
+
+TypeNode *ASTContext::add_type(unique_ptr<TypeNode> type) {
+  auto ptr = type.get();
+  types_.push_back(std::move(type));
+
+  return ptr;
+}

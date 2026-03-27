@@ -49,6 +49,22 @@ void RecordTypeNode::print(ostream &stream) const {
   stream << " END";
 }
 
+void EnumTypeNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
+void EnumTypeNode::print(ostream &stream) const {
+  stream << "RECORD ";
+
+  auto fl_size = m_variant_list.size();
+  if (fl_size > 0) {
+    m_variant_list[0]->print(stream);
+
+    for (size_t i = 1; i < fl_size; i++) {
+      stream << "; ";
+      m_variant_list[i]->print(stream);
+    }
+  }
+  stream << " END";
+}
+
 const VarDeclarationNode *
 RecordTypeNode::find_field(const IdentNode &ident) const {
   for (auto &field : field_lists) {

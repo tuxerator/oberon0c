@@ -72,6 +72,7 @@ private:
   void visit(NumberExpressionNode &) override final;
   void visit(BooleanExpressionNode &) override final;
   void visit(RecordTypeNode &) override final;
+  void visit(EnumTypeNode &) override final;
   void visit(RepeatStatementNode &) override final;
   void visit(SelectorNode &) override final;
   void visit(StatementSequenceNode &) override final;

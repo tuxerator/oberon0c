@@ -469,6 +469,8 @@ void CodeGenBuilder::visit(RecordTypeNode &record_type) {
   types_[&record_type] = struct_type;
 }
 
+void CodeGenBuilder::visit(EnumTypeNode &enum_type) {}
+
 void CodeGenBuilder::visit(ProcedureTypeNode &proc_type) {
   vector<llvm::Type *> param_types;
   for (auto &param : proc_type.formal_parameters) {

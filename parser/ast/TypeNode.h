@@ -115,18 +115,18 @@ public:
   const std::vector<unique_ptr<VarDeclarationNode>> field_lists;
 };
 
-class FieldNotFoundException : public std::exception {
-private:
-  const IdentNode &ident_;
-  const string msg;
-
+class EnumTypeNode final : public TypeNode {
 public:
-  FieldNotFoundException(const IdentNode &ident)
-      : ident_(ident),
-        msg("Record does not have a field '" + to_string(ident_) + "'") {}
+  EnumTypeNode(const FilePos pos,
+               std::vector<unique_ptr<VarDeclarationNode>> variant_list)
+      : TypeNode(NodeType::enum_type, pos),
+        m_variant_list(std::move(variant_list)) {}
+  ~EnumTypeNode() override = default;
 
-  const char *what() const noexcept override { return msg.c_str(); }
-  const IdentNode &field() const noexcept { return ident_; }
+  void accept(NodeVisitor &visitor) override final;
+  void print(std::ostream &stream) const final;
+
+  const std::vector<unique_ptr<VarDeclarationNode>> m_variant_list;
 };
 
 class ProcedureTypeNode final : public TypeNode {
@@ -142,6 +142,20 @@ public:
   void print(std::ostream &stream) const final;
 
   vector<unique_ptr<ParamDeclarationNode>> formal_parameters;
+};
+
+class FieldNotFoundException : public std::exception {
+private:
+  const IdentNode &ident_;
+  const string msg;
+
+public:
+  FieldNotFoundException(const IdentNode &ident)
+      : ident_(ident),
+        msg("Record does not have a field '" + to_string(ident_) + "'") {}
+
+  const char *what() const noexcept override { return msg.c_str(); }
+  const IdentNode &field() const noexcept { return ident_; }
 };
 
 #endif // OBERON0C_TYPENODE_H

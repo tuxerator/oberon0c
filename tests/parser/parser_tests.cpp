@@ -3,7 +3,7 @@
 #include "util/Logger.h"
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("Test parser"
+TEST_CASE("ParserTest"
           "[parser]") {
 
   Logger logger;
@@ -21,6 +21,17 @@ TEST_CASE("Test parser"
 
   SECTION("Parse boolean literal") {
     const path path = "./parser/resources/Boolean-Literal.Mod";
+    Scanner scanner(path, logger);
+
+    Parser parser(scanner, logger);
+
+    parser.parse();
+
+    REQUIRE(logger.getErrorCount() == 0);
+  }
+
+  SECTION("EnumType") {
+    const path path = "./parser/resources/EnumType.Mod";
     Scanner scanner(path, logger);
 
     Parser parser(scanner, logger);

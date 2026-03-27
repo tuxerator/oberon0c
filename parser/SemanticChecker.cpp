@@ -181,6 +181,33 @@ RecordTypeNode *SemanticChecker::onRecordType(
   return ptr;
 }
 
+EnumTypeNode *SemanticChecker::onEnumType(
+    const FilePos pos,
+    std::vector<std::pair<unique_ptr<IdentNode>, TypeNode *>> variant_list) {
+
+  symbol_table_.beginScope();
+
+  vector<unique_ptr<VarDeclarationNode>> variants;
+  for (size_t i = 0; i < variant_list.size(); i++) {
+    auto ident = std::move(variant_list[i].first);
+    auto type = variant_list[i].second;
+
+    auto var_decl =
+        make_unique<VarDeclarationNode>(pos, std::move(ident), type);
+
+    expect_unique_within_scope(var_decl->ident.get(), var_decl.get());
+    variants.push_back(std::move(var_decl));
+  }
+
+  symbol_table_.endScope();
+
+  auto enum_type = std::make_unique<EnumTypeNode>(pos, std::move(variants));
+  auto ptr =
+      static_cast<EnumTypeNode *>(context_.add_type(std::move(enum_type)));
+
+  return ptr;
+}
+
 unique_ptr<ExpressionNode>
 SemanticChecker::onIdentExpression(const FilePos pos,
                                    unique_ptr<IdentNode> ident,

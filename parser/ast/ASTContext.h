@@ -4,6 +4,7 @@
 #include "ModuleNode.h"
 #include "functional"
 #include "parser/ast/TypeNode.h"
+#include <memory>
 
 using std::function;
 
@@ -30,6 +31,7 @@ public:
   ModuleNode *get_module();
   void set_module(unique_ptr<ModuleNode>);
 
+  TypeNode *add_type(unique_ptr<TypeNode>);
   IdentTypeNode *add_type(unique_ptr<IdentTypeNode>);
   ArrayTypeNode *add_type(unique_ptr<ArrayTypeNode>);
   RecordTypeNode *add_type(unique_ptr<RecordTypeNode>);

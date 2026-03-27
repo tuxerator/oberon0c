@@ -1,6 +1,7 @@
 #include "Parser.h"
 #include "global.h"
 #include "parser/ast/ExpressionNode.h"
+#include "parser/ast/TypeNode.h"
 #include "scanner/IdentToken.h"
 #include "scanner/LiteralToken.h"
 #include "scanner/Token.h"
@@ -71,7 +72,7 @@ std::vector<unique_ptr<IdentNode>> Parser::ident_list() {
   return ident_list;
 }
 
-// type = ident | ArrayType | RecordType
+// type = ident | ArrayType | RecordType | EnumType
 TypeNode *Parser::type() {
   const FilePos pos = scanner_.peek()->start();
   const TokenType &node_type = scanner_.peek()->type();
@@ -83,6 +84,8 @@ TypeNode *Parser::type() {
     return array_type();
   } else if (peek_record_type()) {
     return record_type();
+  } else if (peek_enum_type()) {
+    return enum_type();
   } else {
     logger_.error(pos, "Expected type found " + to_string(node_type));
     exit(EXIT_FAILURE);
@@ -128,6 +131,32 @@ RecordTypeNode *Parser::record_type() {
 
 bool Parser::peek_record_type() {
   return peek_check_token_type(TokenType::kw_record);
+}
+
+// EnumType = "ENUM" VariantList "END"
+EnumTypeNode *Parser::enum_type() {
+  const FilePos pos = scanner_.peek()->start();
+
+  expect_token_type(TokenType::kw_enum);
+
+  vector<std::pair<unique_ptr<IdentNode>, TypeNode *>> variant_list;
+  do {
+    unique_ptr<IdentNode> ident = Parser::ident();
+    TypeNode *type = nullptr;
+    if (peek_check_token_type(TokenType::colon, ADVANCE_ON_TRUE)) {
+      type = Parser::type();
+    }
+
+    variant_list.emplace_back(std::move(ident), type);
+  } while (peek_check_token_type(TokenType::semicolon, ADVANCE_ON_TRUE));
+
+  expect_token_type(TokenType::kw_end);
+
+  return sema_.onEnumType(pos, std::move(variant_list));
+}
+
+inline bool Parser::peek_enum_type() {
+  return peek_check_token_type(TokenType::kw_enum);
 }
 
 // number = integer | real

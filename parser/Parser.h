@@ -2,6 +2,7 @@
 #define OBERON0C_PARSER_H
 
 #include "SemanticChecker.h"
+#include "parser/ast/TypeNode.h"
 #include "scanner/Scanner.h"
 #include "scanner/Token.h"
 #include <memory>
@@ -48,6 +49,7 @@ private:
   unique_ptr<StatementSequenceNode> statement_sequence();
   unique_ptr<TypeDeclarationNode> type_declaration();
   TypeNode *type();
+  EnumTypeNode *enum_type();
   unique_ptr<WhileStatementNode> while_statement();
   std::vector<unique_ptr<IdentNode>> ident_list();
   vector<unique_ptr<VarDeclarationNode>> var_declarations();
@@ -72,6 +74,7 @@ private:
                                 bool advanceOnTrue = true);
 
   bool peek_array_type();
+  bool peek_enum_type();
   bool peek_assignment();
   bool peek_assignment_without_ident();
   bool peek_char_constant();

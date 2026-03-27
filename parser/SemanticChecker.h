@@ -34,6 +34,10 @@ public:
   onRecordType(const FilePos,
                vector<std::pair<vector<unique_ptr<IdentNode>>, TypeNode *>>);
 
+  EnumTypeNode *
+  onEnumType(const FilePos,
+             vector<std::pair<unique_ptr<IdentNode>, TypeNode *>>);
+
   vector<unique_ptr<VarDeclarationNode>>
   onVars(const FilePos, vector<unique_ptr<IdentNode>>, TypeNode *);
 

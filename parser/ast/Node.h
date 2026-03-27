@@ -27,6 +27,7 @@ enum class NodeType : char {
   procedure_heading,
   procedure_type,
   record_type,
+  enum_type,
   repeat_statement,
   array_selector,
   record_selector,

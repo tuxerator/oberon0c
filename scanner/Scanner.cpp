@@ -22,6 +22,7 @@
 #include "LiteralToken.h"
 #include "UndefinedToken.h"
 #include "global.h"
+#include "scanner/Token.h"
 
 using std::make_unique;
 using std::string;
@@ -78,6 +79,7 @@ void Scanner::init() {
                {"TYPE", TokenType::kw_type},
                {"ARRAY", TokenType::kw_array},
                {"RECORD", TokenType::kw_record},
+               {"ENUM", TokenType::kw_enum},
                {"OF", TokenType::kw_of},
                {"POINTER", TokenType::kw_pointer},
                {"NIL", TokenType::kw_nil},

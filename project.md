@@ -37,7 +37,7 @@ Syntax for assigning variant to an Enum-Type:
 
 Changed productions:
 ```
-selector = {"." ident | "[" expression "]" | } | "::" ident
+selector = {"." ident | "[" expression "]" }
 ```
 
 Example of assigning a variant to an Enum-Type:
@@ -46,20 +46,16 @@ Example of assigning a variant to an Enum-Type:
 VAR opt: OPTION;
 
 BEGIN
-  opt := OPTION::Some 4;
+  opt := OPTION.Some 4;
 END
 ```
 
-Syntax for accessing the value of an Enum-Variant:
 
-New productions:
-```
-OptionalBinding = ident selector "IF" ident selector "ELSE" expression "END";
-```
+Syntax for checking the contained Variant of an Enum-Variant and optionally binding it to a variable:
 
 Changed productions:
 ```
-factor = ident selector | number | "(" expression ")" | OptionalBinding | "~" factor
+expression = SimpleExpression [( [ident] "=" | "#" | "<" | "<=" | ">" | ">=") SimpleExpression]
 ```
 
 Example of accessing the value of an Enum-Variant:
@@ -69,9 +65,14 @@ VAR opt: OPTION;
   a: INTEGER;
 
 BEGIN
-  a := opt IF OPTION::Some ELSE 4 END;
+  
+  IF OPTION.Some x = opt THEN a := x END;
 
-  IF a < opt IF OPTION::Some ELSE 0 END THEN ... END
+  IF OPTION.Some x = opt THEN
+    IF a < x THEN
+      ...
+    END
+  END
 END
 ```
 
@@ -86,15 +87,12 @@ If the left hand side is an Enum-Type the right hand side has be a variant of sa
 The type of OptionalBinding is comprised as follows:
 
 ```
-x: T := a: T1 IF b:T2 ELSE c:T2 END
+a: T1 IS b:T2 c:T3
 ```
 
 `T1` has to be an Enum-Type.
 `T2` needs to be a variant of `T1`
-The following has to hold:
-```
-T = T2 = T3
-```
+`T3` is of type `T2`
 
 ## Envisioned Code Shape
 
@@ -102,7 +100,7 @@ Taking the example from above:
 
 ```pascal
 TYPE OPTION = ENUM
-  Some: INTEGER,
+  Some: INTEGER;
   None
 END;
 
@@ -112,33 +110,31 @@ VAR opt: OPTION;
 BEGIN
   opt := OPTION::Some 4;
 
-  i := opt IF OPTION::Some ELSE 0 END;
+  IF OPTION::Some x = opt THEN i := x END;
 END
 ```
 
 Would be transformed to:
 
 ```llvm
-  %enum_type = type { i8, ptr }
-  %ptr_0 = alloca i32
-  store i32 4, ptr %ptr_0
+  %enum_type = type { i8, i32 }
 
-  %ptr_1 = alloca %enum_type
-  store %enum_type {0, %ptr_1}, ptr %ptr_1
+  %opt = alloca %enum_type
+  store i8 0, ptr %opt
+  %ptr_1 = getelementptr %enum_type, ptr %opt, i64 0, i32 1
+  store i32 4, ptr %ptr_1
+  
 
-  %ptr_2 = alloca i32
+  %i = alloca i32
 
-  %ptr_3 = getelementptr %enum_type, ptr %ptr_1, i64 0, i32 0
+  %ptr_3 = getelementptr %enum_type, ptr %opt, i64 0, i32 0
   %tmp = load i8, ptr %ptr_2
   %cond = icomp eq i8 %tmp, 0
   br i1 %cond, label %IfEqual, label %IfUnequal
 IfEqual:
-  %ptr_4 = getelementptr %enum_type, ptr %ptr_1, i64 0, i32 1
-  %ptr_5 = load ptr, ptr %ptr_4
-  %tmp1 = load i32, ptr %ptr_5
-  store i32 %tmp, ptr %ptr_2
-IfUnequal:
-  store i32 0, ptr %ptr_2
+  %x = getelementptr %enum_type, ptr %opt, i64 0, i32 1
+  %tmp = load i32, ptr %x
+  store i32 %tmp, ptr %a
 ```
 
 ## Examples and Tests:
@@ -147,7 +143,7 @@ IfUnequal:
 
 ```pascal
 TYPE OPTION = ENUM
-  Some: INTEGER,
+  Some: INTEGER;
   None
 END;
 
@@ -157,13 +153,13 @@ VAR opt: OPTION;
 BEGIN
   opt := OPTION::Some 4;
 
-  i := opt IF OPTION::Some ELSE 0 END;
+  IF opt IS OPTION.Some x THEN i := x END;
 END
 ```
 
 ```pascal
 TYPE OPTION = ENUM
-  Some: INTEGER,
+  Some: INTEGER;
   None
 END;
 
@@ -180,10 +176,23 @@ BEGIN
   END
 BEGIN
   positive(3, opt);
-  a := opt IF OPTION::Some ELSE 0 END;
+  IF opt IS OPTION.Some x THEN
+    a := x
+  ELSE
+    a := 0
+  END;
 
   positive(-3, opt);
-  b := opt IF OPTION::Some ELSE 0 END;
+  IF opt IS OPTION.Some x THEN
+    b := x
+  ELSE
+    b := 0
+  END;
+
+  opt := OPTION.Some 10;
+  WHILE opt IS OPTION.Some x DO
+    positive(x - 1, opt);
+  END
 END
 ```
 
@@ -191,7 +200,7 @@ END
 
 ```pascal
 TYPE OPTION = ENUM
-  Some: INTEGER,
+  Some: INTEGER;
   None
 END;
 
@@ -201,13 +210,9 @@ VAR opt: OPTION;
 BEGIN
   opt := OPTION::Some 4;
 
-  (* Mismatched types*)
-  i := opt IF OPTION::Some ELSE 0 END;
+  IF opt IS OPTION::Some x THEN 
+    (* Mismatched types*)
+    i := x
+  END;
 END
 ```
-
-## Notes
-
-- Pascal has Sum-Types -> Inspiration for syntax
-- Maybe use "." instead of "::" as scoping operator
-- Add a type test expression and combine it with the OptionalBinding

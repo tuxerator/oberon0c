@@ -126,8 +126,8 @@ void Scanner::seek(const FilePos &pos) {
 }
 
 unique_ptr<const Token> Scanner::scanToken() {
-  // skip whitespace
-  while (!eof_ && std::isspace(ch_)) {
+  // skip whitespace and '\0'
+  while (!eof_ && (std::isspace(ch_) || ch_ == '\0')) {
     read();
   }
   FilePos pos = current();
@@ -236,7 +236,7 @@ unique_ptr<const Token> Scanner::scanToken() {
       return make_unique<Token>(TokenType::op_not, pos);
     default:
       read();
-      logger_.error(pos, "bad character.");
+      logger_.error(pos, "bad character");
       return scanToken();
     }
   }

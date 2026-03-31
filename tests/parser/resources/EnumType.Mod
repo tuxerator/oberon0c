@@ -8,6 +8,9 @@ TYPE REC = RECORD
     Some: REC;
     None
   END;
+  RECURS = ENUM
+    Var: OPTION
+  END;
 
 
 VAR opt: OPTION;
@@ -16,7 +19,6 @@ VAR opt: OPTION;
 
 BEGIN
   opt := OPTION.Some r;
-  opt := OPTION.None;
+  opt := OPTION.None
 
-  IF OPTION.Some x = opt THEN a := x END
 END EnumType.

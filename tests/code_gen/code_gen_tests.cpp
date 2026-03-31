@@ -97,7 +97,7 @@ protected:
 
     auto ident = make_ident("test");
     IdentExpressionNode ident_expr(EMPTY_POS, std::move(ident), {}, &var_decl,
-                                   ASTContext::INTEGER, false);
+                                   {ASTContext::INTEGER}, false);
 
     ident_expr.accept(builder);
   }

@@ -85,7 +85,7 @@ SymbolTable::lookup_type(const IdentNode &ident,
     } else if (auto record_type_node =
                    dynamic_cast<const RecordTypeNode *>(type)) {
       if (auto record_selector =
-              dynamic_cast<const IdentSelectorNode *>(curr_selector)) {
+              dynamic_cast<const RecordFieldNode *>(curr_selector)) {
         try {
           auto record_field =
               record_type_node->find_field(*record_selector->ident);
@@ -100,8 +100,8 @@ SymbolTable::lookup_type(const IdentNode &ident,
       }
     } else if (auto enum_type_node = dynamic_cast<const EnumTypeNode *>(type)) {
       try {
-        auto ident = static_cast<IdentSelectorNode *>(curr_selector);
-        auto enum_variant = enum_type_node->find_variant(*ident->ident);
+        auto ident = static_cast<RecordFieldNode *>(curr_selector);
+        auto enum_variant = enum_type_node->find_variant(*ident->ident).second;
         type = enum_variant->type;
       } catch (VariantNotFoundException &e) {
         throw;

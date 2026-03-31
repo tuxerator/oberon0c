@@ -3,6 +3,7 @@
 #include "parser/ast/ExpressionNode.h"
 #include "parser/ast/IdentNode.h"
 #include "util/Logger.h"
+#include <cstdint>
 #include <optional>
 #include <ostream>
 
@@ -65,11 +66,11 @@ void EnumTypeNode::print(ostream &stream) const {
   }
   stream << " END";
 }
-const VarDeclarationNode *
+std::pair<const std::uint8_t, const VarDeclarationNode *>
 EnumTypeNode::find_variant(const IdentNode &ident) const {
-  for (auto &variant : m_variant_list) {
-    if (ident.value == variant->ident->value) {
-      return variant.get();
+  for (uint8_t i = 0; i < m_variant_list.size(); i++) {
+    if (ident.value == m_variant_list[i]->ident->value) {
+      return {i, m_variant_list[i].get()};
     }
   }
 

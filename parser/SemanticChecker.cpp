@@ -246,7 +246,7 @@ SemanticChecker::onIdentExpression(const FilePos pos,
                                    vector<unique_ptr<SelectorNode>> selectors) {
 
   // get ident type for more detailed error messages
-  TypeNode *type = nullptr;
+  TypeNode *type;
   const DeclarationNode *decl;
   try {
     type = symbol_table_.lookup_type(*ident, selectors);
@@ -260,14 +260,7 @@ SemanticChecker::onIdentExpression(const FilePos pos,
         pos, std::move(ident), std::move(selectors), decl, type, false);
   }
 
-  // lookup ident declaration
-  auto node_lookup = symbol_table_.lookup(*ident);
-  if (!node_lookup) {
-    logger_.error(pos, "Undeclared identifier.");
-    exit(EXIT_FAILURE);
-  }
-
-  auto node = node_lookup.value();
+  auto node = decl;
 
   if (node->getNodeType() == NodeType::const_declaration) {
     auto const_decl = dynamic_cast<const ConstDeclarationNode *>(node);
@@ -300,7 +293,7 @@ unique_ptr<IdentExpressionNode> SemanticChecker::onIdentExpressionReference(
     const FilePos pos, unique_ptr<IdentNode> ident,
     vector<unique_ptr<SelectorNode>> selectors) {
   // get ident type for more detailed error messages
-  TypeNode *type = nullptr;
+  TypeNode *type;
   const DeclarationNode *decl;
   try {
     type = symbol_table_.lookup_type(*ident, selectors);

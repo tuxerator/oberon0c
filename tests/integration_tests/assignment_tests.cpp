@@ -67,5 +67,16 @@ TEST_CASE("Test Assignments"
 
     REQUIRE(*r0 == *r1);
     REQUIRE(*r0 == r);
+
+    struct MaybeInt {
+      uint8_t variant;
+      int value;
+    };
+
+    auto opt_addr = exec_engine->getGlobalValueAddress("opt");
+    auto opt = (MaybeInt *)opt_addr;
+
+    REQUIRE(opt->variant == 0);
+    REQUIRE(opt->value == 1);
   }
 }

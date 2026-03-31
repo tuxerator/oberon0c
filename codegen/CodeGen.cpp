@@ -474,13 +474,15 @@ void CodeGenBuilder::visit(RecordTypeNode &record_type) {
 void CodeGenBuilder::visit(EnumTypeNode &enum_type) {
   vector<llvm::Type *> variant_types;
   for (auto &variant : enum_type.m_variant_list) {
-    variant->accept(*this);
-    try {
-      variant_types.push_back(types_.at(variant->type));
-    } catch (std::out_of_range &e) {
+    if (variant->type) {
+      variant->type->accept(*this);
+      try {
+        variant_types.push_back(types_.at(variant->type));
+      } catch (std::out_of_range &e) {
 
-      logger_.debug("No llvm::Type for " + to_string(variant->type));
-      exit(EXIT_FAILURE);
+        logger_.debug("No llvm::Type for " + to_string(variant->type));
+        exit(EXIT_FAILURE);
+      }
     }
   }
 
@@ -512,10 +514,42 @@ void CodeGenBuilder::visit(ProcedureTypeNode &proc_type) {
 
 void CodeGenBuilder::visit(AssignmentNode &assign) {
   auto ltype = assign.ident_expr->decl->type;
-  auto rtype = assign.expression->type;
 
   assign.ident_expr->accept(*this);
   llvm::Value *lvalue = value_;
+
+  if (ltype->isEnumType()) {
+    auto enum_type = static_cast<EnumTypeNode *>(ltype);
+    auto enum_value = lvalue;
+    if (assign.enum_variant) {
+      for (int i = 0; i < assign.enum_variant->selectors.size(); i++) {
+        if (auto selector = dynamic_cast<RecordFieldNode *>(
+                assign.enum_variant->selectors[i].get())) {
+          auto variant_type = enum_type->find_variant(*selector->ident);
+
+          builder_->CreateStore(
+              builder_->getInt8(variant_type.first),
+              builder_->CreateStructGEP(getLLVMType(enum_type), enum_value, 0));
+
+          // Return if variant does not contain a value
+          if (!variant_type.second->type) {
+            return;
+          }
+          enum_value =
+              builder_->CreateStructGEP(getLLVMType(enum_type), enum_value, 1);
+          if (auto type =
+                  dynamic_cast<EnumTypeNode *>(variant_type.second->type)) {
+            enum_type = type;
+          } else {
+            break;
+          }
+        }
+      }
+      lvalue = enum_value;
+    }
+  }
+
+  auto rtype = assign.expression->type;
 
   assign.expression->accept(*this);
   llvm::Value *rvalue = value_;
@@ -538,7 +572,7 @@ void CodeGenBuilder::visit(AssignmentNode &assign) {
   auto lsize = module_.getDataLayout().getTypeAllocSize(llvm_ltype);
   auto rsize = module_.getDataLayout().getTypeAllocSize(llvm_rtype);
 
-  if (lsize != rsize) {
+  if (lsize != rsize && !ltype->isEnumType()) {
     logger_.debug("Assignment sizes differ");
     exit(EXIT_FAILURE);
   }
@@ -567,6 +601,8 @@ void CodeGenBuilder::visit(IdentExpressionNode &ident_expr) {
 
   value_ = base_ptr;
 }
+
+void CodeGenBuilder::visit(OptionalBindingNode &optional_binding) {}
 
 void CodeGenBuilder::visit(BinaryExpressionNode &binary_expr) {
   const auto left_type = binary_expr.left_expression->type;
@@ -737,7 +773,7 @@ TypeNode *CodeGenBuilder::get_elem_ptr(
 
       curr_type = array_type->type;
     } else if (sel->getNodeType() == NodeType::record_selector) {
-      auto record_selector = dynamic_cast<IdentSelectorNode *>(sel);
+      auto record_selector = dynamic_cast<RecordFieldNode *>(sel);
       auto record_type = dynamic_cast<RecordTypeNode *>(curr_type);
 
       // find the field index referred to by the selector ident

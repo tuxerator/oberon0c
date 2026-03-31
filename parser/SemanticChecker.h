@@ -86,6 +86,9 @@ public:
            unique_ptr<ExpressionNode> expr,
            unique_ptr<IdentExpressionNode> enum_variant = nullptr);
 
+  unique_ptr<SelectorNode> onIdentSelector(const FilePos pos,
+                                           unique_ptr<IdentNode> ident);
+
   unique_ptr<ArrayIndexNode> onArrayIndex(const FilePos,
                                           unique_ptr<ExpressionNode>);
 

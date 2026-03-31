@@ -72,7 +72,7 @@ TEST_CASE("Semantic Checker", "[sema]") {
                                             &proc_type);
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, std::make_unique<IdentNode>(EMPTY_POS, "field2")));
 
     auto assign = sema.onAssign(
@@ -87,7 +87,7 @@ TEST_CASE("Semantic Checker", "[sema]") {
     auto rec_ident = make_unique<IdentNode>(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, make_unique<IdentNode>(EMPTY_POS, "field1")));
     selectors.emplace_back(make_unique<ArrayIndexNode>(
         EMPTY_POS, make_unique<NumberExpressionNode>(EMPTY_POS, 3)));
@@ -103,7 +103,7 @@ TEST_CASE("Semantic Checker", "[sema]") {
     auto rec_ident = make_unique<IdentNode>(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, make_unique<IdentNode>(EMPTY_POS, "field1")));
     selectors.emplace_back(make_unique<ArrayIndexNode>(
         EMPTY_POS, make_unique<NumberExpressionNode>(EMPTY_POS, 6)));
@@ -119,7 +119,7 @@ TEST_CASE("Semantic Checker", "[sema]") {
     auto rec_ident = make_unique<IdentNode>(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, make_unique<IdentNode>(EMPTY_POS, "field1")));
     selectors.emplace_back(sema.onArrayIndex(
         EMPTY_POS, sema.onIdentExpression(
@@ -142,7 +142,7 @@ TEST_CASE("Semantic Checker", "[sema]") {
     auto rec_ident = make_unique<IdentNode>(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, make_unique<IdentNode>(EMPTY_POS, "field1")));
     selectors.emplace_back(sema.onArrayIndex(
         EMPTY_POS,

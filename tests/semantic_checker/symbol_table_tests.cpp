@@ -61,7 +61,7 @@ TEST_CASE("Test SymbolTable", "[symbol_table]") {
     auto rec_ident = std::make_unique<IdentNode>(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, std::make_unique<IdentNode>(EMPTY_POS, "field1")));
 
     auto type = symbol_table.lookup_type(*rec_ident, selectors);
@@ -79,7 +79,7 @@ TEST_CASE("Test SymbolTable", "[symbol_table]") {
     IdentNode rec_ident(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, std::make_unique<IdentNode>(EMPTY_POS, "field1")));
     selectors.emplace_back(std::make_unique<ArrayIndexNode>(
         EMPTY_POS, std::make_unique<NumberExpressionNode>(EMPTY_POS, 2)));
@@ -100,7 +100,7 @@ TEST_CASE("Test SymbolTable", "[symbol_table]") {
     IdentNode rec_ident(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, std::make_unique<IdentNode>(EMPTY_POS, "field2")));
 
     auto type = symbol_table.lookup_type(rec_ident, selectors);
@@ -119,7 +119,7 @@ TEST_CASE("Test SymbolTable", "[symbol_table]") {
     IdentNode rec_ident(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, std::make_unique<IdentNode>(EMPTY_POS, "field3")));
 
     REQUIRE_THROWS_AS(symbol_table.lookup_type(rec_ident, selectors),
@@ -143,7 +143,7 @@ TEST_CASE("Test SymbolTable", "[symbol_table]") {
     IdentNode rec_ident(EMPTY_POS, "rec");
 
     std::vector<std::unique_ptr<SelectorNode>> selectors;
-    selectors.emplace_back(std::make_unique<IdentSelectorNode>(
+    selectors.emplace_back(std::make_unique<RecordFieldNode>(
         EMPTY_POS, std::make_unique<IdentNode>(EMPTY_POS, "field1")));
     selectors.emplace_back(std::make_unique<ArrayIndexNode>(
         EMPTY_POS, std::make_unique<NumberExpressionNode>(EMPTY_POS, 5)));

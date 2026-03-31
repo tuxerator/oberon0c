@@ -121,8 +121,8 @@ void ArrayIndexNode::print(ostream &stream) const {
   stream << "]";
 }
 
-void IdentSelectorNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
-void IdentSelectorNode::print(ostream &stream) const {
+void RecordFieldNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
+void RecordFieldNode::print(ostream &stream) const {
   stream << ".";
   ident->print(stream);
 }
@@ -163,7 +163,7 @@ OptionalBindingNode::OptionalBindingNode(
     const FilePos pos, unique_ptr<VarDeclarationNode> bind_decl)
     : ExpressionNode(NodeType::optional_binding, pos, ASTContext::BOOLEAN),
       bind_decl(std::move(bind_decl)) {}
-void OptionalBindingNode::accept(NodeVisitor &vistor) {}
+void OptionalBindingNode::accept(NodeVisitor &vistor) { vistor.visit(*this); }
 void OptionalBindingNode::print(std::ostream &stream) const {}
 inline bool OptionalBindingNode::is_const() const { return false; }
 

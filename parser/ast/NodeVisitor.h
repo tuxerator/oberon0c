@@ -2,6 +2,7 @@
 #define OBERON0C_NODEVISITOR_H
 
 #include "ModuleNode.h"
+#include "parser/ast/ExpressionNode.h"
 #include "parser/ast/TypeNode.h"
 
 class NodeVisitor {
@@ -37,6 +38,7 @@ public:
   virtual void visit(StdTypeNode &) = 0;
   virtual void visit(FieldNode &) = 0;
   virtual void visit(WhileStatementNode &) = 0;
+  virtual void visit(OptionalBindingNode &) = 0;
 };
 
 #endif // OBERON0C_NODEVISITOR_H

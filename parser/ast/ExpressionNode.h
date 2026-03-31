@@ -5,6 +5,7 @@
 #include "TypeNode.h"
 #include "global.h"
 #include "scanner/Token.h"
+#include <cstdint>
 #include <memory>
 #include <ostream>
 #include <set>
@@ -54,11 +55,11 @@ public:
   const unique_ptr<ExpressionNode> expression;
 };
 
-class IdentSelectorNode final : public SelectorNode {
+class RecordFieldNode final : public SelectorNode {
 public:
-  IdentSelectorNode(const FilePos pos, unique_ptr<IdentNode> ident)
+  RecordFieldNode(const FilePos pos, unique_ptr<IdentNode> ident)
       : SelectorNode(NodeType::record_selector, pos), ident(std::move(ident)) {}
-  ~IdentSelectorNode() override = default;
+  ~RecordFieldNode() override = default;
 
   void accept(NodeVisitor &) override final;
   void print(std::ostream &) const final;
@@ -67,14 +68,17 @@ public:
 };
 
 class EnumVariantNode final : public SelectorNode {
-  EnumVariantNode(const FilePos pos, unique_ptr<IdentNode> ident)
-      : SelectorNode(NodeType::enum_selector, pos), ident(std::move(ident)) {}
+  EnumVariantNode(const FilePos pos, unique_ptr<IdentNode> ident,
+                  uint8_t variant)
+      : SelectorNode(NodeType::enum_selector, pos), ident(std::move(ident)),
+        variant(variant) {}
   ~EnumVariantNode() override = default;
 
   void accept(NodeVisitor &) override final;
   void print(std::ostream &) const final;
 
   const unique_ptr<IdentNode> ident;
+  const uint8_t variant;
 };
 
 const set<TokenType> UNARY_OP_TOKEN_TYPES = {
@@ -111,9 +115,8 @@ class IdentExpressionNode final : public ExpressionNode {
 public:
   IdentExpressionNode(const FilePos pos, unique_ptr<IdentNode> ident,
                       vector<unique_ptr<SelectorNode>> selectors,
-                      const DeclarationNode *decl, TypeNode *type_node,
-                      bool lvalue)
-      : ExpressionNode(NodeType::ident_expression, pos, type_node),
+                      const DeclarationNode *decl, TypeNode *type, bool lvalue)
+      : ExpressionNode(NodeType::ident_expression, pos, type),
         ident(std::move(ident)), selectors(std::move(selectors)), decl(decl),
         is_lvalue(lvalue) {}
   ~IdentExpressionNode() override = default;

@@ -4,6 +4,7 @@
 #include "IdentNode.h"
 #include "Node.h"
 #include "global.h"
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -134,7 +135,8 @@ public:
 
   bool isEnumType() const override { return true; }
 
-  const VarDeclarationNode *find_variant(const IdentNode &ident) const;
+  std::pair<const uint8_t, const VarDeclarationNode *>
+  find_variant(const IdentNode &ident) const;
 
   const std::vector<unique_ptr<VarDeclarationNode>> m_variant_list;
 };

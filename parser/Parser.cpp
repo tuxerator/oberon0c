@@ -264,6 +264,9 @@ std::unique_ptr<ExpressionNode> Parser::expression() {
   }
 
   if (!peek_check_token_type_within(RELATION_TOKEN_TYPES)) {
+    if (bind_ident) {
+      scanner_.seek(last_token_->start());
+    }
     return first_expr;
   }
 
@@ -688,8 +691,7 @@ vector<unique_ptr<SelectorNode>> Parser::selectors() {
     switch (*token) {
     case TokenType::period: {
       auto ident = Parser::ident();
-      selectors.push_back(
-          make_unique<IdentSelectorNode>(pos, std::move(ident)));
+      selectors.push_back(make_unique<RecordFieldNode>(pos, std::move(ident)));
       break;
     }
     case TokenType::lbrack: {

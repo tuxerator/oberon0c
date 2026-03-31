@@ -2,6 +2,7 @@
 #define OBERON0C_CODEGEN_H
 
 #include "parser/ast/ASTContext.h"
+#include "parser/ast/ExpressionNode.h"
 #include "parser/ast/NodeVisitor.h"
 #include "parser/ast/TypeNode.h"
 #include "util/Logger.h"
@@ -81,6 +82,7 @@ private:
   void visit(StdTypeNode &) override final;
   void visit(FieldNode &) override final;
   void visit(WhileStatementNode &) override final;
+  void visit(OptionalBindingNode &) override final;
 
   llvm::Type *getLLVMType(TypeNode *);
   TypeNode *get_elem_ptr(const DeclarationNode *ref, llvm::Value *base_ptr,

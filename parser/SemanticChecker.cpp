@@ -10,6 +10,7 @@
 #include "parser/ast/Node.h"
 #include "util/Logger.h"
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
@@ -754,6 +755,10 @@ SemanticChecker::onAssign(const FilePos pos, unique_ptr<IdentNode> ident,
                                to_string(lhs_expr.get()) + ": " +
                                to_string(lhs_expr->type) + "'");
       }
+
+      return std::make_unique<AssignmentNode>(
+          pos, std::move(lhs_expr), std::unique_ptr<ExpressionNode>(nullptr),
+          dynamic_unique_ptr_cast<IdentExpressionNode>(std::move(expr)));
     }
   } else {
     if (expr->type == nullptr) {

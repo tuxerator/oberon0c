@@ -3,6 +3,8 @@
 
 #include "ExpressionNode.h"
 #include "Node.h"
+#include "global.h"
+#include <cstddef>
 #include <memory>
 
 using std::unique_ptr;

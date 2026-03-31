@@ -3,6 +3,7 @@
 #include "parser/ast/ASTContext.h"
 #include "parser/ast/ExpressionNode.h"
 #include "parser/ast/TypeNode.h"
+#include <algorithm>
 #include <cstdlib>
 #include <llvm/Bitcode/BitcodeWriter.h>
 #include <llvm/IR/Constants.h>
@@ -29,6 +30,7 @@
 #include <llvm/TargetParser/Host.h>
 #include <llvm/TargetParser/Triple.h>
 #include <memory>
+#include <stdexcept>
 
 std::unique_ptr<llvm::TargetMachine> CodeGen::init() {
   // initialize LLVM
@@ -469,7 +471,31 @@ void CodeGenBuilder::visit(RecordTypeNode &record_type) {
   types_[&record_type] = struct_type;
 }
 
-void CodeGenBuilder::visit(EnumTypeNode &enum_type) {}
+void CodeGenBuilder::visit(EnumTypeNode &enum_type) {
+  vector<llvm::Type *> variant_types;
+  for (auto &variant : enum_type.m_variant_list) {
+    variant->accept(*this);
+    try {
+      variant_types.push_back(types_.at(variant->type));
+    } catch (std::out_of_range &e) {
+
+      logger_.debug("No llvm::Type for " + to_string(variant->type));
+      exit(EXIT_FAILURE);
+    }
+  }
+
+  auto largest_variant =
+      std::max_element(variant_types.begin(), variant_types.end(),
+                       [this](llvm::Type *a, llvm::Type *b) {
+                         auto data_layout = module_.getDataLayout();
+                         return data_layout.getTypeAllocSize(a) <
+                                data_layout.getTypeAllocSize(b);
+                       });
+
+  auto enum_llvm_type = llvm::StructType::get(
+      builder_->getContext(), {builder_->getInt8Ty(), *largest_variant});
+  types_[&enum_type] = enum_llvm_type;
+}
 
 void CodeGenBuilder::visit(ProcedureTypeNode &proc_type) {
   vector<llvm::Type *> param_types;

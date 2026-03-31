@@ -711,7 +711,7 @@ TypeNode *CodeGenBuilder::get_elem_ptr(
 
       curr_type = array_type->type;
     } else if (sel->getNodeType() == NodeType::record_selector) {
-      auto record_selector = dynamic_cast<RecordFieldNode *>(sel);
+      auto record_selector = dynamic_cast<IdentSelectorNode *>(sel);
       auto record_type = dynamic_cast<RecordTypeNode *>(curr_type);
 
       // find the field index referred to by the selector ident

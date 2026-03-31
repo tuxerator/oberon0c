@@ -17,17 +17,23 @@ class ExpressionNode;
 class NumberExpressionNode;
 class VarDeclarationNode;
 class ParamDeclarationNode;
+class TypeDeclarationNode;
 
 enum class StdType : char { BOOLEAN, INTEGER };
 
 class TypeNode : public Node {
 public:
-  TypeNode(const NodeType &type, const FilePos pos) : Node(type, pos) {}
+  TypeNode(const NodeType &type, const FilePos pos,
+           const TypeDeclarationNode *decl = nullptr)
+      : Node(type, pos), decl(decl) {}
   ~TypeNode() override = default;
 
   bool operator==(const TypeNode &) const = default;
 
   virtual bool isPrimitiveType() const { return false; }
+  virtual bool isEnumType() const { return false; }
+
+  const TypeDeclarationNode *decl;
 };
 
 class IdentTypeNode final : public TypeNode {
@@ -126,6 +132,10 @@ public:
   void accept(NodeVisitor &visitor) override final;
   void print(std::ostream &stream) const final;
 
+  bool isEnumType() const override { return true; }
+
+  const VarDeclarationNode *find_variant(const IdentNode &ident) const;
+
   const std::vector<unique_ptr<VarDeclarationNode>> m_variant_list;
 };
 
@@ -153,6 +163,20 @@ public:
   FieldNotFoundException(const IdentNode &ident)
       : ident_(ident),
         msg("Record does not have a field '" + to_string(ident_) + "'") {}
+
+  const char *what() const noexcept override { return msg.c_str(); }
+  const IdentNode &field() const noexcept { return ident_; }
+};
+
+class VariantNotFoundException : public std::exception {
+private:
+  const IdentNode &ident_;
+  const string msg;
+
+public:
+  VariantNotFoundException(const IdentNode &ident)
+      : ident_(ident),
+        msg("Enum does not have variant '" + to_string(ident_) + "'") {}
 
   const char *what() const noexcept override { return msg.c_str(); }
   const IdentNode &field() const noexcept { return ident_; }

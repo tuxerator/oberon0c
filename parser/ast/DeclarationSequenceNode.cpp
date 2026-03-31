@@ -54,8 +54,10 @@ void VarDeclarationNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
 void VarDeclarationNode::print(ostream &stream) const {
   stream << "VAR ";
   ident->print(stream);
-  stream << " : ";
-  type->print(stream);
+  if (type) {
+    stream << " : ";
+    type->print(stream);
+  }
 }
 
 void ParamDeclarationNode::accept(NodeVisitor &visitor) {

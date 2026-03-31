@@ -1,6 +1,7 @@
 #include "TypeNode.h"
 #include "NodeVisitor.h"
 #include "parser/ast/ExpressionNode.h"
+#include "parser/ast/IdentNode.h"
 #include "util/Logger.h"
 #include <optional>
 #include <ostream>
@@ -51,7 +52,7 @@ void RecordTypeNode::print(ostream &stream) const {
 
 void EnumTypeNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
 void EnumTypeNode::print(ostream &stream) const {
-  stream << "RECORD ";
+  stream << "ENUM ";
 
   auto fl_size = m_variant_list.size();
   if (fl_size > 0) {
@@ -63,6 +64,16 @@ void EnumTypeNode::print(ostream &stream) const {
     }
   }
   stream << " END";
+}
+const VarDeclarationNode *
+EnumTypeNode::find_variant(const IdentNode &ident) const {
+  for (auto &variant : m_variant_list) {
+    if (ident.value == variant->ident->value) {
+      return variant.get();
+    }
+  }
+
+  throw VariantNotFoundException(ident);
 }
 
 const VarDeclarationNode *

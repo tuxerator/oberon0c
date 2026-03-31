@@ -75,9 +75,16 @@ public:
   onIdentExpressionReference(const FilePos, unique_ptr<IdentNode>,
                              vector<unique_ptr<SelectorNode>>);
 
-  unique_ptr<AssignmentNode> onAssign(const FilePos, unique_ptr<IdentNode>,
-                                      vector<unique_ptr<SelectorNode>>,
-                                      unique_ptr<ExpressionNode>);
+  unique_ptr<OptionalBindingNode> onOptionalBinding(const FilePos,
+                                                    unique_ptr<ExpressionNode>,
+                                                    unique_ptr<IdentNode>,
+                                                    unique_ptr<ExpressionNode>);
+
+  unique_ptr<AssignmentNode>
+  onAssign(const FilePos pos, unique_ptr<IdentNode> ident,
+           vector<unique_ptr<SelectorNode>> selectors,
+           unique_ptr<ExpressionNode> expr,
+           unique_ptr<IdentExpressionNode> enum_variant = nullptr);
 
   unique_ptr<ArrayIndexNode> onArrayIndex(const FilePos,
                                           unique_ptr<ExpressionNode>);

@@ -17,11 +17,13 @@ public:
 
 class AssignmentNode final : public StatementNode {
 public:
-  explicit AssignmentNode(const FilePos pos,
-                          unique_ptr<IdentExpressionNode> ident_expr,
-                          unique_ptr<ExpressionNode> expression)
+  explicit AssignmentNode(
+      const FilePos pos, unique_ptr<IdentExpressionNode> ident_expr,
+      unique_ptr<ExpressionNode> expression,
+      unique_ptr<IdentExpressionNode> enum_variant = nullptr)
       : StatementNode(NodeType::assignment, pos),
-        ident_expr(std::move(ident_expr)), expression(std::move(expression)) {}
+        ident_expr(std::move(ident_expr)), expression(std::move(expression)),
+        enum_variant(std::move(enum_variant)) {}
   ~AssignmentNode() override = default;
 
   void accept(NodeVisitor &) override final;
@@ -29,6 +31,7 @@ public:
 
   const unique_ptr<IdentExpressionNode> ident_expr;
   const unique_ptr<ExpressionNode> expression;
+  const unique_ptr<IdentExpressionNode> enum_variant;
 };
 
 class ElsIfStatementNode final : public StatementNode {

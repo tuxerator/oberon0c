@@ -31,6 +31,7 @@ enum class NodeType : char {
   repeat_statement,
   array_selector,
   record_selector,
+  enum_selector,
   statement,
   statement_sequence,
   std_type,
@@ -38,6 +39,7 @@ enum class NodeType : char {
   unary_expression,
   var_declaration,
   while_statement,
+  optional_binding,
 };
 
 class NodeVisitor;

@@ -37,7 +37,7 @@ Syntax for assigning variant to an Enum-Type:
 
 Changed productions:
 ```
-selector = {"." ident | "[" expression "]" }
+assignment = ident selector ":=" [ident selector] expression
 ```
 
 Example of assigning a variant to an Enum-Type:

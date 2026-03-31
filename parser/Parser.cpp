@@ -257,13 +257,26 @@ std::unique_ptr<ExpressionNode> Parser::expression() {
   const FilePos pos = scanner_.peek()->start();
 
   auto first_expr = simple_expr();
+
+  unique_ptr<IdentNode> bind_ident = nullptr;
+  if (peek_ident()) {
+    bind_ident = Parser::ident();
+  }
+
   if (!peek_check_token_type_within(RELATION_TOKEN_TYPES)) {
     return first_expr;
   }
 
   auto left_expression = std::move(first_expr);
+
   auto op = relation();
   auto right_expression = simple_expr();
+
+  if (bind_ident) {
+    return sema_.onOptionalBinding(pos, std::move(left_expression),
+                                   std::move(bind_ident),
+                                   std::move(right_expression));
+  }
 
   return sema_.onBinaryExpression(pos, std::move(left_expression), op,
                                   std::move(right_expression));
@@ -354,17 +367,17 @@ BinaryOpType Parser::mul_operator() {
 }
 // factor = ident selector | number | "(" expression ")" | "~" factor
 std::unique_ptr<ExpressionNode> Parser::factor() {
-  const FilePos pos = scanner_.peek()->start();
-  const TokenType &token_type = scanner_.peek()->type();
+  auto token = *scanner_.peek();
 
   if (peek_ident()) {
     auto ident = Parser::ident();
     auto selectors = Parser::selectors();
 
-    return sema_.onIdentExpression(pos, std::move(ident), std::move(selectors));
+    return sema_.onIdentExpression(token.start(), std::move(ident),
+                                   std::move(selectors));
   } else if (peek_number()) {
     auto number = Parser::number();
-    return make_unique<NumberExpressionNode>(pos, number);
+    return make_unique<NumberExpressionNode>(token.start(), number);
   } else if (peek_check_token_type(TokenType::lparen, ADVANCE_ON_TRUE)) {
     auto expression = Parser::expression();
     expect_token_type(TokenType::rparen);
@@ -372,12 +385,12 @@ std::unique_ptr<ExpressionNode> Parser::factor() {
   } else if (peek_check_token_type(TokenType::op_not, ADVANCE_ON_TRUE)) {
     auto op = UnaryOpType::u_not;
     auto expression = Parser::expression();
-    return sema_.onUnaryExpression(pos, std::move(expression), op);
+    return sema_.onUnaryExpression(token.start(), std::move(expression), op);
   } else if (peek_boolean()) {
     auto boolean = Parser::boolean();
     return make_unique<BooleanExpressionNode>(EMPTY_POS, boolean);
   } else {
-    logger_.error(pos, "Expected factor found " + to_string(token_type));
+    logger_.error(token.start(), "Expected factor found " + to_string(token));
     exit(EXIT_FAILURE);
   }
 }
@@ -455,7 +468,7 @@ Parser::procedure_call(unique_ptr<IdentNode> ident) {
 
 // assignment = ident selector ":=" expression
 inline std::unique_ptr<AssignmentNode> Parser::assignment() {
-  return Parser::assignment(ident());
+  return Parser::assignment(Parser::ident());
 }
 
 std::unique_ptr<AssignmentNode>
@@ -464,7 +477,24 @@ Parser::assignment(unique_ptr<IdentNode> ident) {
 
   auto selectors = Parser::selectors();
   expect_token_type(TokenType::op_becomes);
+
+  unique_ptr<IdentNode> enum_ident;
+  vector<unique_ptr<SelectorNode>> enum_selectors;
+
   auto expression = Parser::expression();
+
+  if (peek_expression()) {
+    auto enum_ident =
+        dynamic_unique_ptr_cast<IdentExpressionNode>(std::move(expression));
+    if (!enum_ident) {
+      logger_.error(enum_ident->pos(), "Expected ENUM variant");
+      exit(EXIT_FAILURE);
+    }
+    auto expression = Parser::expression();
+
+    return sema_.onAssign(pos, std::move(ident), std::move(selectors),
+                          std::move(expression), std::move(enum_ident));
+  }
 
   return sema_.onAssign(pos, std::move(ident), std::move(selectors),
                         std::move(expression));
@@ -658,7 +688,8 @@ vector<unique_ptr<SelectorNode>> Parser::selectors() {
     switch (*token) {
     case TokenType::period: {
       auto ident = Parser::ident();
-      selectors.push_back(make_unique<RecordFieldNode>(pos, std::move(ident)));
+      selectors.push_back(
+          make_unique<IdentSelectorNode>(pos, std::move(ident)));
       break;
     }
     case TokenType::lbrack: {

@@ -6,6 +6,8 @@
 #include "global.h"
 #include "parser/SymbolTable.h"
 #include "parser/ast/ASTContext.h"
+#include "parser/ast/ExpressionNode.h"
+#include "parser/ast/Node.h"
 #include "util/Logger.h"
 #include <cmath>
 #include <cstdio>
@@ -208,6 +210,35 @@ EnumTypeNode *SemanticChecker::onEnumType(
   return ptr;
 }
 
+unique_ptr<OptionalBindingNode> SemanticChecker::onOptionalBinding(
+    const FilePos pos, unique_ptr<ExpressionNode> lhs,
+    unique_ptr<IdentNode> bind_ident, unique_ptr<ExpressionNode> rhs) {
+  auto variant = dynamic_unique_ptr_cast<IdentExpressionNode>(std::move(lhs));
+  if (!variant) {
+    logger_.error(lhs->pos(), to_string(lhs.get()) + " is not an ENUM variant");
+    exit(EXIT_FAILURE);
+  }
+
+  auto var = dynamic_unique_ptr_cast<IdentExpressionNode>(std::move(rhs));
+  if (!var) {
+    logger_.error(rhs->pos(),
+                  to_string(rhs.get()) + " is refering to a variable");
+    exit(EXIT_FAILURE);
+  }
+
+  if (var->type != variant->decl->type) {
+    logger_.error(variant->pos(), "'" + to_string(variant.get()) +
+                                      "' does not match the type of '" +
+                                      to_string(var.get()) + "'");
+    exit(EXIT_FAILURE);
+  }
+
+  auto bind_decl = std::make_unique<VarDeclarationNode>(
+      bind_ident->pos(), std::move(bind_ident), variant->type);
+  expect_unique_within_scope(bind_decl->ident.get(), bind_decl.get());
+  return std::make_unique<OptionalBindingNode>(pos, std::move(bind_decl));
+}
+
 unique_ptr<ExpressionNode>
 SemanticChecker::onIdentExpression(const FilePos pos,
                                    unique_ptr<IdentNode> ident,
@@ -253,7 +284,8 @@ SemanticChecker::onIdentExpression(const FilePos pos,
       exit(EXIT_FAILURE);
     }
   } else if (node->getNodeType() == NodeType::var_declaration ||
-             node->getNodeType() == NodeType::param_declaration) {
+             node->getNodeType() == NodeType::param_declaration ||
+             node->getNodeType() == NodeType::type_declaration) {
 
     return std::make_unique<IdentExpressionNode>(
         pos, std::move(ident), std::move(selectors), decl, type, false);
@@ -669,7 +701,8 @@ unique_ptr<ExpressionNode> SemanticChecker::onBinaryExpression(
 unique_ptr<AssignmentNode>
 SemanticChecker::onAssign(const FilePos pos, unique_ptr<IdentNode> ident,
                           vector<unique_ptr<SelectorNode>> selectors,
-                          unique_ptr<ExpressionNode> expr) {
+                          unique_ptr<ExpressionNode> expr,
+                          unique_ptr<IdentExpressionNode> enum_variant) {
   TypeNode *lhs_type;
   const DeclarationNode *decl;
   try {
@@ -691,22 +724,50 @@ SemanticChecker::onAssign(const FilePos pos, unique_ptr<IdentNode> ident,
                                             std::move(expr));
   }
 
-  auto ident_expr = std::make_unique<IdentExpressionNode>(
+  auto lhs_expr = std::make_unique<IdentExpressionNode>(
       pos, std::move(ident), std::move(selectors), decl, lhs_type, true);
-  if (ident_expr->type == nullptr) {
-    logger_.error(pos, "'" + to_string(ident_expr.get()) +
-                           "' has no associated type");
-  } else if (expr->type == nullptr) {
+  if (lhs_expr->type == nullptr) {
     logger_.error(pos,
-                  "'" + to_string(expr.get()) + "' has no associated type");
-  } else if ((ident_expr->type != expr->type)) {
-    logger_.error(pos, "Can not assign '" + to_string(expr.get()) + ": " +
-                           to_string(expr->type) + "' to '" +
-                           to_string(ident_expr.get()) + ": " +
-                           to_string(ident_expr->type) + "'");
+                  "'" + to_string(lhs_expr.get()) + "' has no associated type");
+  } else if (lhs_expr->type->isEnumType()) {
+    if (enum_variant) {
+      if (lhs_expr->type != enum_variant->decl->type) {
+        logger_.error(pos, "Can not assign ENUM variant '" +
+                               to_string(enum_variant.get()) + "' to '" +
+                               to_string(lhs_expr.get()) + ": " +
+                               to_string(lhs_expr->type) + "'");
+      } else if (enum_variant->type != expr->type) {
+        logger_.error(expr->pos(),
+                      "'" + to_string(expr.get()) + ": " +
+                          to_string(expr->type) +
+                          "' does not match type of ENUM variant '" +
+                          to_string(enum_variant.get()) + ": " +
+                          to_string(enum_variant->type) + "'");
+      }
+
+      return std::make_unique<AssignmentNode>(
+          pos, std::move(lhs_expr), std::move(expr), std::move(enum_variant));
+    } else if (auto variant = dynamic_cast<IdentExpressionNode *>(expr.get())) {
+      if (lhs_expr->type != variant->decl->type) {
+        logger_.error(pos, "Can not assign ENUM variant '" +
+                               to_string(variant) + "' to '" +
+                               to_string(lhs_expr.get()) + ": " +
+                               to_string(lhs_expr->type) + "'");
+      }
+    }
+  } else {
+    if (expr->type == nullptr) {
+      logger_.error(pos,
+                    "'" + to_string(expr.get()) + "' has no associated type");
+    } else if ((lhs_expr->type != expr->type)) {
+      logger_.error(pos, "Can not assign '" + to_string(expr.get()) + ": " +
+                             to_string(expr->type) + "' to '" +
+                             to_string(lhs_expr.get()) + ": " +
+                             to_string(lhs_expr->type) + "'");
+    }
   }
 
-  return std::make_unique<AssignmentNode>(pos, std::move(ident_expr),
+  return std::make_unique<AssignmentNode>(pos, std::move(lhs_expr),
                                           std::move(expr));
 }
 

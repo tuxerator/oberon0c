@@ -3,8 +3,10 @@
 
 #include "Node.h"
 #include "TypeNode.h"
+#include "global.h"
 #include "scanner/Token.h"
 #include <memory>
+#include <ostream>
 #include <set>
 #include <string>
 #include <utility>
@@ -52,11 +54,22 @@ public:
   const unique_ptr<ExpressionNode> expression;
 };
 
-class RecordFieldNode final : public SelectorNode {
+class IdentSelectorNode final : public SelectorNode {
 public:
-  RecordFieldNode(const FilePos pos, unique_ptr<IdentNode> ident)
+  IdentSelectorNode(const FilePos pos, unique_ptr<IdentNode> ident)
       : SelectorNode(NodeType::record_selector, pos), ident(std::move(ident)) {}
-  ~RecordFieldNode() override = default;
+  ~IdentSelectorNode() override = default;
+
+  void accept(NodeVisitor &) override final;
+  void print(std::ostream &) const final;
+
+  const unique_ptr<IdentNode> ident;
+};
+
+class EnumVariantNode final : public SelectorNode {
+  EnumVariantNode(const FilePos pos, unique_ptr<IdentNode> ident)
+      : SelectorNode(NodeType::enum_selector, pos), ident(std::move(ident)) {}
+  ~EnumVariantNode() override = default;
 
   void accept(NodeVisitor &) override final;
   void print(std::ostream &) const final;
@@ -113,6 +126,18 @@ public:
   const vector<unique_ptr<SelectorNode>> selectors;
   const DeclarationNode *decl;
   const bool is_lvalue;
+};
+
+class OptionalBindingNode final : public ExpressionNode {
+public:
+  OptionalBindingNode(const FilePos pos,
+                      unique_ptr<VarDeclarationNode> bind_decl);
+
+  void accept(NodeVisitor &visitor) override final;
+  void print(std::ostream &stream) const final;
+  bool is_const() const final;
+
+  const unique_ptr<VarDeclarationNode> bind_decl;
 };
 
 template <typename T> class LiteralExpressionNode : public ExpressionNode {

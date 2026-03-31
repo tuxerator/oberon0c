@@ -2,7 +2,9 @@
 #include "NodeVisitor.h"
 #include "global.h"
 #include "parser/ast/ASTContext.h"
+#include "parser/ast/Node.h"
 #include "util/Logger.h"
+#include <memory>
 
 ostream &operator<<(ostream &os, const UnaryOpType &op) {
   switch (op) {
@@ -119,8 +121,14 @@ void ArrayIndexNode::print(ostream &stream) const {
   stream << "]";
 }
 
-void RecordFieldNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
-void RecordFieldNode::print(ostream &stream) const {
+void IdentSelectorNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
+void IdentSelectorNode::print(ostream &stream) const {
+  stream << ".";
+  ident->print(stream);
+}
+
+void EnumVariantNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
+void EnumVariantNode::print(ostream &stream) const {
   stream << ".";
   ident->print(stream);
 }
@@ -150,6 +158,14 @@ void IdentExpressionNode::print(ostream &stream) const {
   }
 }
 bool IdentExpressionNode::is_const() const { return false; }
+
+OptionalBindingNode::OptionalBindingNode(
+    const FilePos pos, unique_ptr<VarDeclarationNode> bind_decl)
+    : ExpressionNode(NodeType::optional_binding, pos, ASTContext::BOOLEAN),
+      bind_decl(std::move(bind_decl)) {}
+void OptionalBindingNode::accept(NodeVisitor &vistor) {}
+void OptionalBindingNode::print(std::ostream &stream) const {}
+inline bool OptionalBindingNode::is_const() const { return false; }
 
 void UnaryExpressionNode::accept(NodeVisitor &visitor) { visitor.visit(*this); }
 void UnaryExpressionNode::print(ostream &stream) const {

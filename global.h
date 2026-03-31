@@ -50,4 +50,13 @@ std::unique_ptr<Derived> dynamic_unique_ptr_copy_cast(Base *p) {
   return {};
 }
 
+template <typename Derived, typename Base>
+std::unique_ptr<Derived> dynamic_unique_ptr_cast(std::unique_ptr<Base> p) {
+  auto cast = dynamic_cast<Derived *>(p.release());
+  if (cast) {
+    return std::unique_ptr<Derived>(cast);
+  }
+  return {};
+}
+
 #endif // OBERON_LLVM_GLOBAL_H

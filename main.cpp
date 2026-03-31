@@ -47,7 +47,7 @@ int main(const int argc, const char *argv[]) {
   auto context = parser.parse();
 
   CodeGen gen(logger);
-  gen.build(*context, filename);
+  gen.build(*context, filename.stem());
 
   // Status print
   string status = (logger.getErrorCount() == 0 ? "complete" : "failed");

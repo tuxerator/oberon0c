@@ -234,10 +234,14 @@ unique_ptr<OptionalBindingNode> SemanticChecker::onOptionalBinding(
     exit(EXIT_FAILURE);
   }
 
-  auto bind_decl = std::make_unique<VarDeclarationNode>(
-      bind_ident->pos(), std::move(bind_ident), variant->type);
-  expect_unique_within_scope(bind_decl->ident.get(), bind_decl.get());
-  return std::make_unique<OptionalBindingNode>(pos, std::move(bind_decl));
+  std::unique_ptr<VarDeclarationNode> bind_decl;
+  if (bind_ident) {
+    bind_decl = std::make_unique<VarDeclarationNode>(
+        bind_ident->pos(), std::move(bind_ident), variant->type);
+    expect_unique_within_scope(bind_decl->ident.get(), bind_decl.get());
+  }
+  return std::make_unique<OptionalBindingNode>(
+      pos, std::move(variant), std::move(bind_decl), std::move(var));
 }
 
 unique_ptr<ExpressionNode>
@@ -540,6 +544,11 @@ unique_ptr<ExpressionNode> SemanticChecker::onBinaryExpression(
   }
 
   if (left_expr->type != right_expr->type) {
+    if (right_expr->type->isEnumType()) {
+      return this->onOptionalBinding(pos, std::move(left_expr),
+                                     std::unique_ptr<IdentNode>(nullptr),
+                                     std::move(right_expr));
+    }
     logger_.error(right_expr->pos(), "Expression types do not match.");
     exit(EXIT_FAILURE);
   }

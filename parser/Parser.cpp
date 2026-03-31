@@ -445,21 +445,23 @@ Parser::procedure_call(unique_ptr<IdentNode> ident) {
   if (peek_check_token_type(TokenType::lparen, ADVANCE_ON_TRUE)) {
     // actual parameters
 
-    size_t i = 0;
-    do {
-      if (procedure_type->formal_parameters.at(i)->by_reference) {
-        const FilePos param_pos = scanner_.peek()->start();
-        auto ident = Parser::ident();
-        auto selectors = Parser::selectors();
+    if (!procedure_type->formal_parameters.empty()) {
+      size_t i = 0;
+      do {
+        if (procedure_type->formal_parameters.at(i)->by_reference) {
+          const FilePos param_pos = scanner_.peek()->start();
+          auto ident = Parser::ident();
+          auto selectors = Parser::selectors();
 
-        actual_parameters.push_back(sema_.onIdentExpressionReference(
-            param_pos, std::move(ident), std::move(selectors)));
-      } else {
-        actual_parameters.push_back(expression());
-      }
-      // onProcedureCallArgument(std::move(expr));
-      i++;
-    } while (peek_check_token_type(TokenType::comma, ADVANCE_ON_TRUE));
+          actual_parameters.push_back(sema_.onIdentExpressionReference(
+              param_pos, std::move(ident), std::move(selectors)));
+        } else {
+          actual_parameters.push_back(expression());
+        }
+        // onProcedureCallArgument(std::move(expr));
+        i++;
+      } while (peek_check_token_type(TokenType::comma, ADVANCE_ON_TRUE));
+    }
 
     expect_token_type(TokenType::rparen);
   }
@@ -555,12 +557,14 @@ std::unique_ptr<IfStatementNode> Parser::if_statement() {
   const FilePos pos = scanner_.peek()->start();
 
   expect_token_type(TokenType::kw_if);
+  sema_.symbol_table_.beginScope();
   auto condition = expression();
   sema_.expect_bool(condition.get());
 
   expect_token_type(TokenType::kw_then);
   auto body = statement_sequence();
 
+  sema_.symbol_table_.endScope();
   vector<unique_ptr<ElsIfStatementNode>> elsifs;
   while (peek_check_token_type(TokenType::kw_elsif, ADVANCE_ON_TRUE)) {
     const FilePos local_pos = scanner_.peek()->start();
@@ -593,12 +597,14 @@ std::unique_ptr<WhileStatementNode> Parser::while_statement() {
   const FilePos pos = scanner_.peek()->start();
 
   expect_token_type(TokenType::kw_while);
+  sema_.symbol_table_.beginScope();
   auto condition = expression();
   sema_.expect_bool(condition.get());
 
   expect_token_type(TokenType::kw_do);
   auto body = statement_sequence();
 
+  sema_.symbol_table_.endScope();
   expect_token_type(TokenType::kw_end);
 
   return make_unique<WhileStatementNode>(pos, std::move(condition),

@@ -160,8 +160,11 @@ void IdentExpressionNode::print(ostream &stream) const {
 bool IdentExpressionNode::is_const() const { return false; }
 
 OptionalBindingNode::OptionalBindingNode(
-    const FilePos pos, unique_ptr<VarDeclarationNode> bind_decl)
+    const FilePos pos, unique_ptr<IdentExpressionNode> enum_variant,
+    unique_ptr<VarDeclarationNode> bind_decl,
+    unique_ptr<IdentExpressionNode> enum_var)
     : ExpressionNode(NodeType::optional_binding, pos, ASTContext::BOOLEAN),
+      enum_var(std::move(enum_var)), enum_variant(std::move(enum_variant)),
       bind_decl(std::move(bind_decl)) {}
 void OptionalBindingNode::accept(NodeVisitor &vistor) { vistor.visit(*this); }
 void OptionalBindingNode::print(std::ostream &stream) const {}

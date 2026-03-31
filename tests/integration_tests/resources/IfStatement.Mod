@@ -1,10 +1,12 @@
 MODULE IfStatement;
 
-VAR i: BOOLEAN;
+VAR i, j, k: BOOLEAN;
 
 BEGIN
   i := FALSE;
-  IF TRUE THEN
+  j := TRUE;
+  k := TRUE;
+  IF j & k THEN
     i := TRUE
   END
 END IfStatement.

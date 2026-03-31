@@ -522,10 +522,9 @@ void CodeGenBuilder::visit(AssignmentNode &assign) {
     auto enum_type = static_cast<EnumTypeNode *>(ltype);
     auto enum_value = lvalue;
     if (assign.enum_variant) {
-      for (int i = 0; i < assign.enum_variant->selectors.size(); i++) {
-        if (auto selector = dynamic_cast<RecordFieldNode *>(
-                assign.enum_variant->selectors[i].get())) {
-          auto variant_type = enum_type->find_variant(*selector->ident);
+      for (auto &selector : assign.enum_variant->selectors) {
+        if (auto variant = dynamic_cast<RecordFieldNode *>(selector.get())) {
+          auto variant_type = enum_type->find_variant(*variant->ident);
 
           builder_->CreateStore(
               builder_->getInt8(variant_type.first),
@@ -602,7 +601,33 @@ void CodeGenBuilder::visit(IdentExpressionNode &ident_expr) {
   value_ = base_ptr;
 }
 
-void CodeGenBuilder::visit(OptionalBindingNode &optional_binding) {}
+void CodeGenBuilder::visit(OptionalBindingNode &optional_binding) {
+  optional_binding.enum_var->accept(*this);
+  auto enum_type = static_cast<EnumTypeNode *>(optional_binding.enum_var->type);
+  auto enum_ptr = value_;
+  auto enum_variant = builder_->CreateLoad(builder_->getInt8Ty(), enum_ptr);
+
+  llvm::Value *result = builder_->getInt1(true);
+  for (auto &selector : optional_binding.enum_variant->selectors) {
+    if (auto variant = static_cast<RecordFieldNode *>(selector.get())) {
+      auto variant_value = enum_type->find_variant(*variant->ident).first;
+      result = builder_->CreateAnd(
+          builder_->CreateICmpEQ(enum_variant,
+                                 builder_->getInt8(variant_value)),
+          result);
+    } else {
+      logger_.debug("Wrong selector");
+    }
+  }
+
+  if (optional_binding.bind_decl) {
+    get_elem_ptr(optional_binding.enum_var->decl, enum_ptr,
+                 optional_binding.enum_variant->selectors);
+    values_[optional_binding.bind_decl.get()] = value_;
+  }
+
+  value_ = result;
+}
 
 void CodeGenBuilder::visit(BinaryExpressionNode &binary_expr) {
   const auto left_type = binary_expr.left_expression->type;
@@ -663,8 +688,10 @@ void CodeGenBuilder::visit(BinaryExpressionNode &binary_expr) {
              right_type == ASTContext::BOOLEAN) {
     switch (binary_expr.op) {
     case BinaryOpType::b_and:
+      value_ = builder_->CreateAnd(left_value, right_value);
       break;
     case BinaryOpType::b_or:
+      value_ = builder_->CreateOr(left_value, right_value);
       break;
     default:
       logger_.error(binary_expr.pos(), "UNKNOWN OPERATOR");
@@ -773,14 +800,20 @@ TypeNode *CodeGenBuilder::get_elem_ptr(
 
       curr_type = array_type->type;
     } else if (sel->getNodeType() == NodeType::record_selector) {
-      auto record_selector = dynamic_cast<RecordFieldNode *>(sel);
-      auto record_type = dynamic_cast<RecordTypeNode *>(curr_type);
+      auto record_selector = static_cast<RecordFieldNode *>(sel);
+      if (auto record_type = dynamic_cast<RecordTypeNode *>(curr_type)) {
 
-      // find the field index referred to by the selector ident
-      auto field_index = record_type->find_field_index(*record_selector->ident);
+        // find the field index referred to by the selector ident
+        auto field_index =
+            record_type->find_field_index(*record_selector->ident);
 
-      idxs.push_back(builder_->getInt32(field_index));
-      curr_type = record_type->field_lists.at(field_index)->type;
+        idxs.push_back(builder_->getInt32(field_index));
+        curr_type = record_type->field_lists.at(field_index)->type;
+      } else if (auto enum_type = dynamic_cast<EnumTypeNode *>(curr_type)) {
+        idxs.push_back(builder_->getInt32(1));
+        curr_type =
+            enum_type->find_variant(*record_selector->ident).second->type;
+      }
     }
   }
 

@@ -134,12 +134,16 @@ public:
 class OptionalBindingNode final : public ExpressionNode {
 public:
   OptionalBindingNode(const FilePos pos,
-                      unique_ptr<VarDeclarationNode> bind_decl);
+                      unique_ptr<IdentExpressionNode> enum_variant,
+                      unique_ptr<VarDeclarationNode> bind_decl,
+                      unique_ptr<IdentExpressionNode> enum_var);
 
   void accept(NodeVisitor &visitor) override final;
   void print(std::ostream &stream) const final;
   bool is_const() const final;
 
+  const unique_ptr<IdentExpressionNode> enum_var;
+  const unique_ptr<IdentExpressionNode> enum_variant;
   const unique_ptr<VarDeclarationNode> bind_decl;
 };
 

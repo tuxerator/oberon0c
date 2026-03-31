@@ -14,7 +14,7 @@ using std::unique_ptr;
 
 class SemanticChecker {
 public:
-  SemanticChecker(Logger &logger) : logger_(logger), symbol_table_(logger) {}
+  SemanticChecker(Logger &logger) : symbol_table_(logger), logger_(logger) {}
   ~SemanticChecker() = default;
 
   void onModuleStart(const FilePos, unique_ptr<IdentNode>);
@@ -102,10 +102,10 @@ public:
   template <typename L, typename T>
   unique_ptr<LiteralExpressionNode<T>>
   clone_literal(LiteralExpressionNode<T> *);
+  SymbolTable symbol_table_;
 
 private:
   Logger &logger_;
-  SymbolTable symbol_table_;
   ASTContext context_;
 };
 

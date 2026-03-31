@@ -108,9 +108,9 @@ VAR opt: OPTION;
   i: INTEGER;
 
 BEGIN
-  opt := OPTION::Some 4;
+  opt := OPTION.Some 4;
 
-  IF OPTION::Some x = opt THEN i := x END;
+  IF OPTION.Some x = opt THEN i := x END;
 END
 ```
 
@@ -128,7 +128,7 @@ Would be transformed to:
   %i = alloca i32
 
   %ptr_3 = getelementptr %enum_type, ptr %opt, i64 0, i32 0
-  %tmp = load i8, ptr %ptr_2
+  %tmp = load i8, ptr %ptr_3
   %cond = icomp eq i8 %tmp, 0
   br i1 %cond, label %IfEqual, label %IfUnequal
 IfEqual:
@@ -151,9 +151,9 @@ VAR opt: OPTION;
   i: INTEGER;
 
 BEGIN
-  opt := OPTION::Some 4;
+  opt := OPTION.Some 4;
 
-  IF opt IS OPTION.Some x THEN i := x END;
+  IF OPTION.Some x = opt THEN i := x END;
 END
 ```
 
@@ -170,27 +170,27 @@ VAR opt: OPTION;
 PROCEDURE positive(i: INTEGER; VAR opt: OPTION);
 BEGIN
   IF i >= 0 THEN
-    opt := OPTION::Some i
+    opt := OPTION.Some i
   ELSE
-    opt := OPTION::None
+    opt := OPTION.None
   END
 BEGIN
   positive(3, opt);
-  IF opt IS OPTION.Some x THEN
+  IF OPTION.Some x = opt THEN
     a := x
   ELSE
     a := 0
   END;
 
   positive(-3, opt);
-  IF opt IS OPTION.Some x THEN
+  IF OPTION.Some x = opt THEN
     b := x
   ELSE
     b := 0
   END;
 
   opt := OPTION.Some 10;
-  WHILE opt IS OPTION.Some x DO
+  WHILE OPTION.Some x = opt DO
     positive(x - 1, opt);
   END
 END
@@ -208,9 +208,9 @@ VAR opt: OPTION;
   i: BOOLEAN;
 
 BEGIN
-  opt := OPTION::Some 4;
+  opt := OPTION.Some 4;
 
-  IF opt IS OPTION::Some x THEN 
+  IF OPTION.Some x = opt THEN 
     (* Mismatched types*)
     i := x
   END;
